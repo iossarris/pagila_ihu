@@ -3,6 +3,12 @@ with revenue as (
   from river-daylight-479220-t7.staging_db.stg_rental 
 )
 
+, payments as (
+  select *
+  from river-daylight-479220-t7.staging_db.stg_payment
+
+)
+
 , reporting_dates as (
   select * 
   from river-daylight-479220-t7.reporting_db.reporting_periods_table
@@ -13,22 +19,28 @@ with revenue as (
   select
     'Day' as reporting_period
     , date_trunc(revenue.rental_date, day) as reporting_date
-    , count(*) as total_revenue
+    , sum(payments.payment_amount) as total_revenue
   from revenue
+  left join payments
+    on payments.rental_id = revenue.rental_id
   group by 1,2
 union all
   select 
     'Month' as reporting_period
     , date_trunc(revenue.rental_date, month) as reporting_date
-    , count(*) as total_revenue
+    , sum(payments.payment_amount) as total_revenue
   from revenue
+  left join payments
+    on payments.rental_id = revenue.rental_id
   group by 1,2
 union all
   select 
     'Year' as reporting_period
     , date_trunc(revenue.rental_date, year) as reporting_date
-    , count(*) as total_revenue
+    , sum(payments.payment_amount) as total_revenue
   from revenue
+   left join payments
+    on payments.rental_id = revenue.rental_id
   group by 1,2
 )
 
